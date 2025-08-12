@@ -4,8 +4,8 @@
 import { useState, useEffect, useMemo } from 'react';
 import { addDays, format, startOfDay, isSameDay, isWithinInterval } from 'date-fns';
 import type { DateRange } from 'react-day-picker';
-import { Calendar as CalendarIcon, PlusCircle, Pencil, Trash2, MoreVertical, Search, Paperclip, X, File as FileIcon } from 'lucide-react';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Calendar as CalendarIcon, PlusCircle, Pencil, Trash2, MoreVertical, Search, Paperclip, X, File as FileIcon, MapPin, Phone, User } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import {
   Card,
@@ -50,19 +50,22 @@ import { useToast } from '@/hooks/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import type { Appointment, Attachment } from '@/lib/types';
+import type { Appointment, Attachment, Contact } from '@/lib/types';
 import { ScrollArea } from './ui/scroll-area';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { cn } from '@/lib/utils';
-import { Badge } from './ui/badge';
 import Image from 'next/image';
+import { buttonVariants } from './ui/button';
 
 const appointmentSchema = z.object({
   id: z.string().optional(),
   title: z.string().min(1, 'Title is required'),
   details: z.string().optional(),
   date: z.date(),
-  attachments: z.any().optional(), // We'll handle file validation manually
+  attachments: z.any().optional(),
+  location: z.string().optional(),
+  contactName: z.string().optional(),
+  contactPhone: z.string().optional(),
 });
 
 const initialAppointments: Appointment[] = [
@@ -72,6 +75,9 @@ const initialAppointments: Appointment[] = [
     date: new Date(),
     details: 'Finalize kitchen layout and materials.',
     attachments: [],
+    location: '123 Main St, Anytown, USA',
+    contactName: 'Alice Johnson',
+    contactPhone: '555-1234',
   },
   {
     id: '2',
@@ -79,6 +85,9 @@ const initialAppointments: Appointment[] = [
     date: new Date(),
     details: 'Measure for bathroom vanity.',
     attachments: [],
+    location: '123 Maple St, Anytown, USA',
+    contactName: 'Bob Williams',
+    contactPhone: '555-5678',
   },
   {
     id: '3',
@@ -96,10 +105,18 @@ const initialAppointments: Appointment[] = [
   },
 ];
 
+const initialContacts: Contact[] = [
+    { id: '1', name: 'Alice Johnson', email: 'alice@example.com', phone: '555-1234' },
+    { id: '2', name: 'Bob Williams', email: 'bob@example.com', phone: '555-5678' },
+    { id: '3', name: 'Charlie Brown', email: 'charlie@example.com', phone: '555-8765' },
+];
+
+
 export default function CalendarView() {
   const [date, setDate] = useState<Date | undefined>(new Date());
   const [appointments, setAppointments] =
     useState<Appointment[]>(initialAppointments);
+  const [contacts] = useState<Contact[]>(initialContacts);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [appointmentToDelete, setAppointmentToDelete] = useState<Appointment | null>(null);
@@ -108,6 +125,9 @@ export default function CalendarView() {
   const [selectedFiles, setSelectedFiles] = useState<Attachment[]>([]);
   const { toast } = useToast();
 
+  const [contactSearch, setContactSearch] = useState("");
+  const [showContactSuggestions, setShowContactSuggestions] = useState(false);
+
   const form = useForm<z.infer<typeof appointmentSchema>>({
     resolver: zodResolver(appointmentSchema),
     defaultValues: {
@@ -115,6 +135,9 @@ export default function CalendarView() {
       details: '',
       date: date ? startOfDay(date) : new Date(),
       attachments: [],
+      location: '',
+      contactName: '',
+      contactPhone: '',
     },
   });
   
@@ -149,11 +172,17 @@ export default function CalendarView() {
   }, [appointments, searchTerm, dateRange]);
 
   const appointmentsForSelectedDate = useMemo(() => {
-    // This list should also be based on the globally filtered appointments
     return filteredAppointments
       .filter((app) => date && isSameDay(app.date, date))
       .sort((a, b) => a.date.getTime() - b.date.getTime());
   }, [filteredAppointments, date]);
+  
+  const filteredContacts = useMemo(() => {
+    if (!contactSearch) return [];
+    return contacts.filter(contact =>
+      contact.name.toLowerCase().includes(contactSearch.toLowerCase())
+    );
+  }, [contactSearch, contacts]);
 
   useEffect(() => {
     if (!isFormOpen) {
@@ -163,8 +192,12 @@ export default function CalendarView() {
         details: '',
         date: date ? startOfDay(date) : new Date(),
         attachments: [],
+        location: '',
+        contactName: '',
+        contactPhone: '',
       });
       setSelectedFiles([]);
+      setContactSearch('');
     }
   }, [isFormOpen, date, form]);
 
@@ -179,8 +212,12 @@ export default function CalendarView() {
     form.reset({
       ...appointment,
       details: appointment.details || '',
+      location: appointment.location || '',
+      contactName: appointment.contactName || '',
+      contactPhone: appointment.contactPhone || '',
     });
     setSelectedFiles(appointment.attachments || []);
+    setContactSearch(appointment.contactName || '');
     setIsFormOpen(true);
   };
 
@@ -204,15 +241,21 @@ export default function CalendarView() {
   const onSubmit = (values: z.infer<typeof appointmentSchema>) => {
     const isEditing = !!values.id;
 
+    const finalAttachments = isEditing
+      ? [...(appointments.find(a => a.id === values.id)?.attachments || []), ...selectedFiles]
+      : selectedFiles;
+      
     if (isEditing) {
         setAppointments(currentAppointments =>
             currentAppointments.map(app => {
                 if (app.id === values.id) {
+                    const existingAttachments = app.attachments || [];
+                    const newAttachments = selectedFiles.filter(sf => !existingAttachments.some(ef => ef.file.name === sf.file.name && ef.file.size === sf.file.size));
                     return {
                         ...app,
                         ...values,
                         date: startOfDay(values.date),
-                        attachments: selectedFiles, 
+                        attachments: [...existingAttachments, ...newAttachments], 
                     };
                 }
                 return app;
@@ -225,8 +268,7 @@ export default function CalendarView() {
     } else {
         const newAppointment: Appointment = {
             id: new Date().toISOString(),
-            title: values.title,
-            details: values.details || '',
+            ...values,
             date: startOfDay(values.date),
             attachments: selectedFiles,
         };
@@ -254,7 +296,7 @@ export default function CalendarView() {
                     New Appointment
                 </Button>
                 </DialogTrigger>
-                <DialogContent>
+                <DialogContent className="max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle>{form.getValues('id') ? 'Edit' : 'Schedule New'} Appointment</DialogTitle>
                 </DialogHeader>
@@ -273,7 +315,7 @@ export default function CalendarView() {
                         </FormItem>
                         )}
                     />
-                    <FormField
+                     <FormField
                         control={form.control}
                         name="date"
                         render={({ field }) => (
@@ -312,6 +354,78 @@ export default function CalendarView() {
                             </Popover>
                             <FormMessage />
                         </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="location"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Location</FormLabel>
+                                <FormControl>
+                                <Input placeholder="e.g., 123 Main St, Anytown" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <div className="relative">
+                        <FormField
+                            control={form.control}
+                            name="contactName"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Contact Name</FormLabel>
+                                    <FormControl>
+                                        <Input
+                                            placeholder="e.g., John Doe"
+                                            {...field}
+                                            onChange={(e) => {
+                                                field.onChange(e);
+                                                setContactSearch(e.target.value);
+                                            }}
+                                            onFocus={() => setShowContactSuggestions(true)}
+                                            onBlur={() => setTimeout(() => setShowContactSuggestions(false), 100)}
+                                            autoComplete="off"
+                                        />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        {showContactSuggestions && filteredContacts.length > 0 && (
+                            <Card className="absolute z-10 mt-1 w-full shadow-lg">
+                                <CardContent className="p-2">
+                                    {filteredContacts.map(contact => (
+                                        <div
+                                            key={contact.id}
+                                            className="cursor-pointer rounded-md p-2 hover:bg-accent"
+                                            onMouseDown={() => {
+                                                form.setValue('contactName', contact.name);
+                                                form.setValue('contactPhone', contact.phone);
+                                                setContactSearch(contact.name);
+                                                setShowContactSuggestions(false);
+                                            }}
+                                        >
+                                            <p className="font-semibold">{contact.name}</p>
+                                            <p className="text-sm text-muted-foreground">{contact.phone}</p>
+                                        </div>
+                                    ))}
+                                </CardContent>
+                            </Card>
+                        )}
+                    </div>
+                     <FormField
+                        control={form.control}
+                        name="contactPhone"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Contact Phone</FormLabel>
+                                <FormControl>
+                                <Input placeholder="e.g., 555-123-4567" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
                         )}
                     />
                     <FormField
@@ -409,7 +523,7 @@ export default function CalendarView() {
       </div>
 
       <div className="grid flex-1 grid-cols-1 gap-6 lg:grid-cols-3 xl:grid-cols-[350px_1fr]">
-        <Card className="flex flex-col p-0 sm:p-3">
+         <Card className="flex flex-col pt-3">
             <Calendar
               mode="single"
               selected={date}
@@ -419,6 +533,7 @@ export default function CalendarView() {
                 month: 'space-y-4 p-3 sm:p-0',
                 table: 'w-full border-collapse',
                 head_row: 'flex justify-around',
+                head_cell: 'w-full',
                 row: 'flex w-full mt-2 justify-around',
               }}
               modifiers={{
@@ -460,11 +575,31 @@ export default function CalendarView() {
                         key={app.id}
                         className="flex items-start justify-between rounded-lg border p-4 transition-colors hover:bg-muted/50"
                       >
-                        <div className="flex-1">
+                        <div className="flex-1 space-y-2">
                           <h3 className="font-semibold">{app.title}</h3>
-                          <p className="text-sm text-muted-foreground">
-                            {app.details}
-                          </p>
+                          {app.details && <p className="text-sm text-muted-foreground">{app.details}</p> }
+                          
+                          <div className="space-y-2 text-sm">
+                            {app.location && (
+                                <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(app.location)}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-muted-foreground hover:text-primary hover:underline">
+                                    <MapPin className="h-4 w-4 flex-shrink-0" />
+                                    <span>{app.location}</span>
+                                </a>
+                            )}
+                            {app.contactName && (
+                                <div className="flex items-center gap-2 text-muted-foreground">
+                                    <User className="h-4 w-4 flex-shrink-0" />
+                                    <span>{app.contactName}</span>
+                                </div>
+                            )}
+                            {app.contactPhone && (
+                                <a href={`tel:${app.contactPhone}`} className="flex items-center gap-2 text-muted-foreground hover:text-primary hover:underline">
+                                    <Phone className="h-4 w-4 flex-shrink-0" />
+                                    <span>{app.contactPhone}</span>
+                                </a>
+                            )}
+                          </div>
+
                           {app.attachments && app.attachments.length > 0 && (
                             <div className="mt-2">
                                 <h4 className="text-xs font-semibold text-muted-foreground">Attachments:</h4>

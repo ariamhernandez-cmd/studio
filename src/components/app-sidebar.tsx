@@ -1,3 +1,4 @@
+
 'use client';
 
 import { usePathname } from 'next/navigation';
@@ -22,6 +23,7 @@ import {
   LogOut,
   Settings,
   List,
+  Users,
 } from 'lucide-react';
 
 export default function AppSidebar() {
@@ -78,6 +80,19 @@ export default function AppSidebar() {
               <Link href="/calendar">
                 <Calendar />
                 <span>Calendar</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+           <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={pathname === '/contacts'}
+              tooltip="Contacts"
+               onClick={handleLinkClick}
+            >
+              <Link href="/contacts">
+                <Users />
+                <span>Contacts</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

@@ -18,4 +18,14 @@ export type Appointment = {
   date: Date;
   details: string;
   attachments: Attachment[];
+  location?: string;
+  contactName?: string;
+  contactPhone?: string;
+};
+
+export type Contact = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
 };
