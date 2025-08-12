@@ -4,7 +4,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { addDays, format, startOfDay, isSameDay, isWithinInterval } from 'date-fns';
 import type { DateRange } from 'react-day-picker';
-import { Calendar as CalendarIcon, PlusCircle, Pencil, Trash2, MoreVertical, Search, Paperclip, X } from 'lucide-react';
+import { Calendar as CalendarIcon, PlusCircle, Pencil, Trash2, MoreVertical, Search, Paperclip, X, File as FileIcon } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import {
@@ -50,11 +50,12 @@ import { useToast } from '@/hooks/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import type { Appointment } from '@/lib/types';
+import type { Appointment, Attachment } from '@/lib/types';
 import { ScrollArea } from './ui/scroll-area';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { cn } from '@/lib/utils';
 import { Badge } from './ui/badge';
+import Image from 'next/image';
 
 const appointmentSchema = z.object({
   id: z.string().optional(),
@@ -70,24 +71,28 @@ const initialAppointments: Appointment[] = [
     title: 'Client Meeting - Johnson Project',
     date: new Date(),
     details: 'Finalize kitchen layout and materials.',
+    attachments: [],
   },
   {
     id: '2',
     title: 'Site Visit - 123 Maple St',
     date: new Date(),
     details: 'Measure for bathroom vanity.',
+    attachments: [],
   },
   {
     id: '3',
     title: 'Supplier Call - Cabinet World',
     date: addDays(new Date(), 2),
     details: 'Confirm delivery date for Anderson job.',
+    attachments: [],
   },
   {
     id: '4',
     title: 'Team Standup',
     date: addDays(new Date(), 2),
     details: 'Weekly project sync.',
+    attachments: [],
   },
 ];
 
@@ -100,7 +105,7 @@ export default function CalendarView() {
   const [appointmentToDelete, setAppointmentToDelete] = useState<Appointment | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
-  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [selectedFiles, setSelectedFiles] = useState<Attachment[]>([]);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof appointmentSchema>>({
@@ -115,7 +120,11 @@ export default function CalendarView() {
   
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files) {
-      setSelectedFiles(prevFiles => [...prevFiles, ...Array.from(event.target.files!)]);
+        const files = Array.from(event.target.files).map(file => ({
+            file: file,
+            preview: URL.createObjectURL(file)
+        }));
+        setSelectedFiles(prevFiles => [...prevFiles, ...files]);
     }
   };
 
@@ -317,9 +326,9 @@ export default function CalendarView() {
                         </FormControl>
                         {selectedFiles.length > 0 && (
                             <div className="mt-2 space-y-2">
-                                {selectedFiles.map((file, index) => (
+                                {selectedFiles.map((attachment, index) => (
                                     <div key={index} className="flex items-center justify-between text-sm p-2 rounded-md bg-muted">
-                                        <span className="truncate">{file.name}</span>
+                                        <span className="truncate">{attachment.file.name}</span>
                                         <Button type="button" variant="ghost" size="icon" className="h-6 w-6" onClick={() => removeFile(index)}>
                                             <X className="h-4 w-4" />
                                         </Button>
@@ -449,11 +458,17 @@ export default function CalendarView() {
                             <div className="mt-2">
                                 <h4 className="text-xs font-semibold text-muted-foreground">Attachments:</h4>
                                 <div className="flex flex-wrap gap-2 mt-1">
-                                    {app.attachments.map((file, index) => (
-                                        <Badge key={`${app.id}-file-${index}`} variant="secondary" className="flex items-center gap-1">
-                                            <Paperclip className="h-3 w-3"/>
-                                            {file.name}
-                                        </Badge>
+                                    {app.attachments.map((attachment, index) => (
+                                        <a key={`${app.id}-file-${index}`} href={attachment.preview} target="_blank" rel="noopener noreferrer" className="relative group">
+                                            {attachment.file.type.startsWith('image/') ? (
+                                                <Image src={attachment.preview} alt={attachment.file.name} width={64} height={64} className="h-16 w-16 rounded-md object-cover" />
+                                            ) : (
+                                                <div className="flex h-16 w-16 flex-col items-center justify-center rounded-md border bg-muted">
+                                                    <FileIcon className="h-6 w-6" />
+                                                    <span className="mt-1 block max-w-[56px] truncate text-xs">{attachment.file.name}</span>
+                                                </div>
+                                            )}
+                                        </a>
                                     ))}
                                 </div>
                             </div>
@@ -513,5 +528,3 @@ export default function CalendarView() {
     </div>
   );
 }
-
-    

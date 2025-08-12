@@ -7,10 +7,15 @@ export type Transaction = {
   category: string;
 };
 
+export type Attachment = {
+    file: File;
+    preview: string;
+}
+
 export type Appointment = {
   id: string;
   title: string;
   date: Date;
   details: string;
-  attachments?: File[];
+  attachments: Attachment[];
 };
