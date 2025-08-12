@@ -207,8 +207,8 @@ export default function Dashboard() {
   const totalProfit = totalRevenue - totalExpenses;
 
   const chartData = [
-    { name: 'Revenue', value: totalRevenue, fill: 'var(--color-chart-1)' },
-    { name: 'Expenses', value: totalExpenses, fill: 'var(--color-chart-2)' },
+    { name: 'Revenue', value: totalRevenue, fill: 'hsl(var(--primary))' },
+    { name: 'Expenses', value: totalExpenses, fill: 'hsl(var(--destructive))' },
   ];
 
   return (
