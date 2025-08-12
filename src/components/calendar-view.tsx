@@ -202,31 +202,39 @@ export default function CalendarView() {
   };
 
   const onSubmit = (values: z.infer<typeof appointmentSchema>) => {
-    const processedValues = {
-        ...values,
-        date: startOfDay(values.date),
-        attachments: selectedFiles,
-    };
+    const isEditing = !!values.id;
 
-    if (processedValues.id) {
-      setAppointments(
-        appointments.map((app) => (app.id === processedValues.id ? (processedValues as Appointment) : app))
-      );
-      toast({
-        title: 'Appointment Updated',
-        description: `"${values.title}" has been updated.`,
-      });
+    if (isEditing) {
+        setAppointments(currentAppointments =>
+            currentAppointments.map(app => {
+                if (app.id === values.id) {
+                    return {
+                        ...app,
+                        ...values,
+                        date: startOfDay(values.date),
+                        attachments: selectedFiles, 
+                    };
+                }
+                return app;
+            })
+        );
+        toast({
+            title: 'Appointment Updated',
+            description: `"${values.title}" has been updated successfully.`,
+        });
     } else {
-      const newAppointment: Appointment = {
-        id: new Date().toISOString(),
-        ...processedValues,
-        details: values.details || '',
-      };
-      setAppointments([...appointments, newAppointment]);
-      toast({
-        title: 'Appointment Scheduled',
-        description: `"${values.title}" has been added to the calendar.`,
-      });
+        const newAppointment: Appointment = {
+            id: new Date().toISOString(),
+            title: values.title,
+            details: values.details || '',
+            date: startOfDay(values.date),
+            attachments: selectedFiles,
+        };
+        setAppointments(currentAppointments => [...currentAppointments, newAppointment]);
+        toast({
+            title: 'Appointment Scheduled',
+            description: `"${values.title}" has been added to the calendar.`,
+        });
     }
     setIsFormOpen(false);
   };
