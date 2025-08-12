@@ -150,7 +150,12 @@ export default function CalendarView() {
                     <FormItem>
                       <FormLabel>Date</FormLabel>
                       <FormControl>
-                        <Input type="date" value={format(field.value, 'yyyy-MM-dd')} onChange={e => field.onChange(new Date(e.target.value))} />
+                        {/* We use a hidden calendar input for the form and display a prettier button */}
+                        <Input type="date" value={format(field.value, 'yyyy-MM-dd')} onChange={e => field.onChange(new Date(e.target.value))} className="hidden" />
+                        <Button variant="outline" className="w-full justify-start text-left font-normal">
+                          <CalendarIcon className="mr-2 h-4 w-4" />
+                          {format(field.value, 'PPP')}
+                        </Button>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -179,30 +184,28 @@ export default function CalendarView() {
         </Dialog>
       </header>
 
-      <div className="grid flex-1 gap-6 md:grid-cols-3">
+      <div className="grid flex-1 gap-6 md:grid-cols-3 lg:grid-cols-[1fr_2fr]">
         <div className="md:col-span-1">
-          <Card>
-            <CardContent className="p-0">
-              <Calendar
-                mode="single"
-                selected={date}
-                onSelect={onDateSelect}
-                className="w-full"
-                modifiers={{
-                    // Highlight days with appointments
-                    withAppointment: appointments.map(app => app.date)
-                }}
-                modifiersStyles={{
-                    withAppointment: {
-                        color: 'hsl(var(--primary))',
-                        fontWeight: 'bold',
-                    }
-                }}
-              />
-            </CardContent>
+          <Card className="flex justify-center">
+            <Calendar
+              mode="single"
+              selected={date}
+              onSelect={onDateSelect}
+              className="p-3"
+              modifiers={{
+                  // Highlight days with appointments
+                  withAppointment: appointments.map(app => app.date)
+              }}
+              modifiersStyles={{
+                  withAppointment: {
+                      color: 'hsl(var(--primary-foreground))',
+                      backgroundColor: 'hsl(var(--primary))',
+                  }
+              }}
+            />
           </Card>
         </div>
-        <div className="md:col-span-2">
+        <div className="md:col-span-2 lg:col-span-1">
           <Card className="h-full">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
