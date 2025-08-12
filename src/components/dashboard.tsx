@@ -76,20 +76,20 @@ export default function Dashboard() {
 
   return (
     <div className="flex-1 space-y-4 p-4 sm:p-6 lg:p-8">
-      <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
+      <div className="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Dashboard</h1>
           <p className="text-muted-foreground">
             Here's a summary of your business performance.
           </p>
         </div>
-        <div className="flex w-full flex-col gap-2 md:w-auto md:flex-row">
+        <div className="flex w-full flex-col gap-4 sm:w-auto sm:flex-row sm:items-center">
           <Popover>
             <PopoverTrigger asChild>
               <Button
                 variant={'outline'}
                 className={cn(
-                  'w-full justify-start text-left font-normal md:w-[280px]'
+                  'w-full justify-start text-left font-normal sm:w-auto md:w-[240px]'
                 )}
               >
                 <CalendarIcon className="mr-2 h-4 w-4" />
@@ -121,9 +121,7 @@ export default function Dashboard() {
           <div className="flex w-full gap-2 md:w-auto">
             <TransactionForm type="Revenue" onSuccess={addTransaction}>
               <Button
-                size="sm"
-                variant={'default'}
-                className={cn('flex-1', 'bg-green-600 hover:bg-green-700')}
+                className={cn('w-full sm:w-auto', 'bg-green-600 hover:bg-green-700')}
               >
                 <PlusCircle className="mr-2 h-4 w-4" />
                 Add Revenue
@@ -131,9 +129,8 @@ export default function Dashboard() {
             </TransactionForm>
             <TransactionForm type="Expense" onSuccess={addTransaction}>
                <Button
-                size="sm"
                 variant={'destructive'}
-                className={'flex-1'}
+                className={'w-full sm:w-auto'}
               >
                 <PlusCircle className="mr-2 h-4 w-4" />
                 Add Expense

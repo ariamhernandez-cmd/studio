@@ -234,7 +234,10 @@ export default function CalendarView() {
   return (
     <div className="flex h-full flex-col p-4 sm:p-6 lg:p-8">
       <header className="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-        <h1 className="text-2xl font-bold md:text-3xl">Calendar</h1>
+        <div>
+          <h1 className="text-2xl font-bold md:text-3xl">Calendar</h1>
+          <p className="text-muted-foreground">Schedule and manage your appointments.</p>
+        </div>
         <div className="flex w-full flex-col gap-4 sm:w-auto sm:flex-row sm:items-center">
              <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
                 <DialogTrigger asChild>
@@ -362,7 +365,7 @@ export default function CalendarView() {
                 <Button
                     variant={'outline'}
                     className={cn(
-                    'w-full justify-start text-left font-normal sm:w-[240px]'
+                    'w-full justify-start text-left font-normal sm:w-auto md:w-[240px]'
                     )}
                 >
                     <CalendarIcon className="mr-2 h-4 w-4" />
@@ -398,7 +401,7 @@ export default function CalendarView() {
       </div>
 
       <div className="grid flex-1 grid-cols-1 gap-6 lg:grid-cols-3 xl:grid-cols-[350px_1fr]">
-        <Card className="flex justify-center p-0 sm:p-3">
+        <Card className="flex flex-col p-0 sm:p-3">
             <Calendar
               mode="single"
               selected={date}

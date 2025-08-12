@@ -95,8 +95,30 @@ export default function TransactionsView() {
 
   return (
     <div className="flex-1 space-y-4 p-4 sm:p-6 lg:p-8">
-       <header className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
-        <h1 className="text-2xl font-bold md:text-3xl">Transactions</h1>
+       <header className="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <h1 className="text-2xl font-bold md:text-3xl">Transactions</h1>
+          <p className="text-muted-foreground">View and manage all your transactions.</p>
+        </div>
+        <div className="flex w-full gap-2 sm:w-auto">
+            <TransactionForm type="Revenue" onSuccess={addTransaction}>
+              <Button
+                className={cn('w-full sm:w-auto', 'bg-green-600 hover:bg-green-700')}
+              >
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Add Revenue
+              </Button>
+            </TransactionForm>
+            <TransactionForm type="Expense" onSuccess={addTransaction}>
+                <Button
+                variant={'destructive'}
+                className={'w-full sm:w-auto'}
+              >
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Add Expense
+              </Button>
+            </TransactionForm>
+        </div>
       </header>
       
       <Card>
@@ -161,29 +183,6 @@ export default function TransactionsView() {
                     </PopoverContent>
                 </Popover>
             </div>
-            <Separator />
-             <div className="flex flex-col w-full gap-2 md:w-auto md:flex-row">
-                <TransactionForm type="Revenue" onSuccess={addTransaction}>
-                  <Button
-                    size="sm"
-                    variant={'default'}
-                    className={cn('flex-1', 'bg-green-600 hover:bg-green-700')}
-                  >
-                    <PlusCircle className="mr-2 h-4 w-4" />
-                    Add Revenue
-                  </Button>
-                </TransactionForm>
-                <TransactionForm type="Expense" onSuccess={addTransaction}>
-                   <Button
-                    size="sm"
-                    variant={'destructive'}
-                    className={'flex-1'}
-                  >
-                    <PlusCircle className="mr-2 h-4 w-4" />
-                    Add Expense
-                  </Button>
-                </TransactionForm>
-              </div>
         </CardContent>
       </Card>
 
