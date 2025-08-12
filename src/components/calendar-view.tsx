@@ -1,9 +1,9 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
-import { addDays, format, startOfDay } from 'date-fns';
-import { Calendar as CalendarIcon, PlusCircle, Pencil, Trash2, MoreVertical } from 'lucide-react';
+import { useState, useEffect, useMemo } from 'react';
+import { addDays, format, startOfDay, isSameDay } from 'date-fns';
+import { Calendar as CalendarIcon, PlusCircle, Pencil, Trash2, MoreVertical, Search } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import {
@@ -95,6 +95,7 @@ export default function CalendarView() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [appointmentToDelete, setAppointmentToDelete] = useState<Appointment | null>(null);
+  const [searchTerm, setSearchTerm] = useState('');
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof appointmentSchema>>({
@@ -105,6 +106,22 @@ export default function CalendarView() {
       date: date ? startOfDay(date) : new Date(),
     },
   });
+
+  const filteredAppointments = useMemo(() => {
+    if (!searchTerm) return appointments;
+    return appointments.filter(
+      (app) =>
+        app.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (app.details &&
+          app.details.toLowerCase().includes(searchTerm.toLowerCase()))
+    );
+  }, [appointments, searchTerm]);
+
+  const appointmentsForSelectedDate = useMemo(() => {
+    return filteredAppointments
+      .filter((app) => date && isSameDay(app.date, date))
+      .sort((a, b) => a.date.getTime() - b.date.getTime());
+  }, [filteredAppointments, date]);
 
   useEffect(() => {
     if (!isFormOpen) {
@@ -119,7 +136,9 @@ export default function CalendarView() {
 
   const onDateSelect = (selectedDate: Date | undefined) => {
     setDate(selectedDate);
-    form.setValue('date', selectedDate ? startOfDay(selectedDate) : new Date());
+    if (selectedDate) {
+      form.setValue('date', startOfDay(selectedDate));
+    }
   };
   
   const handleEdit = (appointment: Appointment) => {
@@ -154,7 +173,6 @@ export default function CalendarView() {
     };
 
     if (processedValues.id) {
-      // Update existing appointment
       setAppointments(
         appointments.map((app) => (app.id === processedValues.id ? (processedValues as Appointment) : app))
       );
@@ -163,7 +181,6 @@ export default function CalendarView() {
         description: `"${values.title}" has been updated.`,
       });
     } else {
-      // Create new appointment
       const newAppointment: Appointment = {
         id: new Date().toISOString(),
         ...processedValues,
@@ -178,108 +195,114 @@ export default function CalendarView() {
     setIsFormOpen(false);
   };
 
-  const todaysAppointments = appointments.filter(
-    (app) =>
-      date &&
-      format(app.date, 'yyyy-MM-dd') === format(date, 'yyyy-MM-dd')
-  ).sort((a,b) => a.date.getTime() - b.date.getTime());
-
   return (
     <div className="flex h-full flex-col p-4 sm:p-6 lg:p-8">
       <header className="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <h1 className="text-2xl font-bold md:text-3xl">Calendar</h1>
-        <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
-          <DialogTrigger asChild>
-            <Button>
-              <PlusCircle className="mr-2" />
-              New Appointment
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>{form.getValues('id') ? 'Edit' : 'Schedule New'} Appointment</DialogTitle>
-            </DialogHeader>
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                <FormField
-                  control={form.control}
-                  name="title"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Title</FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g., Client Meeting" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
+        <div className="flex w-full flex-col gap-4 sm:w-auto sm:flex-row sm:items-center">
+            <div className="relative">
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input
+                type="search"
+                placeholder="Search appointments..."
+                className="w-full pl-8 sm:w-[200px] lg:w-[250px]"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
                 />
-                <FormField
-                  control={form.control}
-                  name="date"
-                  render={({ field }) => (
-                    <FormItem className='flex flex-col'>
-                      <FormLabel>Date</FormLabel>
-                        <Popover>
-                            <PopoverTrigger asChild>
-                                <FormControl>
-                                    <Button
-                                    variant={"outline"}
-                                    className={cn(
-                                        "w-full pl-3 text-left font-normal",
-                                        !field.value && "text-muted-foreground"
-                                    )}
-                                    >
-                                    {field.value ? (
-                                        format(field.value, "PPP")
-                                    ) : (
-                                        <span>Pick a date</span>
-                                    )}
-                                    <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                                    </Button>
-                                </FormControl>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0" align="start">
-                                <Calendar
-                                    mode="single"
-                                    selected={field.value}
-                                    onSelect={field.onChange}
-                                    disabled={(date) =>
-                                        date < new Date("1900-01-01")
-                                    }
-                                    initialFocus
-                                />
-                            </PopoverContent>
-                        </Popover>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="details"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Details</FormLabel>
-                      <FormControl>
-                        <Textarea
-                          placeholder="Add any relevant details..."
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <Button type="submit">{form.getValues('id') ? 'Save Changes' : 'Schedule'}</Button>
-              </form>
-            </Form>
-          </DialogContent>
-        </Dialog>
+            </div>
+            <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
+                <DialogTrigger asChild>
+                <Button className="w-full sm:w-auto">
+                    <PlusCircle className="mr-2" />
+                    New Appointment
+                </Button>
+                </DialogTrigger>
+                <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>{form.getValues('id') ? 'Edit' : 'Schedule New'} Appointment</DialogTitle>
+                </DialogHeader>
+                <Form {...form}>
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                    <FormField
+                        control={form.control}
+                        name="title"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Title</FormLabel>
+                            <FormControl>
+                            <Input placeholder="e.g., Client Meeting" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="date"
+                        render={({ field }) => (
+                        <FormItem className='flex flex-col'>
+                            <FormLabel>Date</FormLabel>
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                    <FormControl>
+                                        <Button
+                                        variant={"outline"}
+                                        className={cn(
+                                            "w-full pl-3 text-left font-normal",
+                                            !field.value && "text-muted-foreground"
+                                        )}
+                                        >
+                                        {field.value ? (
+                                            format(field.value, "PPP")
+                                        ) : (
+                                            <span>Pick a date</span>
+                                        )}
+                                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                        </Button>
+                                    </FormControl>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-auto p-0" align="start">
+                                    <Calendar
+                                        mode="single"
+                                        selected={field.value}
+                                        onSelect={field.onChange}
+                                        disabled={(date) =>
+                                            date < new Date("1900-01-01")
+                                        }
+                                        initialFocus
+                                    />
+                                </PopoverContent>
+                            </Popover>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="details"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Details</FormLabel>
+                            <FormControl>
+                            <Textarea
+                                placeholder="Add any relevant details..."
+                                {...field}
+                            />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                    <Button type="submit">{form.getValues('id') ? 'Save Changes' : 'Schedule'}</Button>
+                    </form>
+                </Form>
+                </DialogContent>
+            </Dialog>
+        </div>
       </header>
 
-      <div className="grid flex-1 grid-cols-1 gap-6 lg:grid-cols-[350px_1fr]">
-        <Card className="flex justify-center p-0 sm:p-3">
+      <div className="grid flex-1 grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-[350px_1fr]">
+        <Card className="flex flex-col p-3">
             <Calendar
               mode="single"
               selected={date}
@@ -292,12 +315,16 @@ export default function CalendarView() {
                 row: 'flex w-full mt-2 justify-around',
               }}
               modifiers={{
-                  withAppointment: appointments.map(app => startOfDay(app.date))
+                  withAppointment: appointments.map(app => startOfDay(app.date)),
+                  searched: searchTerm ? filteredAppointments.map(app => startOfDay(app.date)) : []
               }}
               modifiersStyles={{
                   withAppointment: {
-                      color: 'hsl(var(--primary-foreground))',
                       backgroundColor: 'hsl(var(--accent))',
+                  },
+                  searched: {
+                    color: 'hsl(var(--primary-foreground))',
+                    backgroundColor: 'hsl(var(--primary))'
                   },
                   selected: {
                     backgroundColor: 'hsl(var(--primary))',
@@ -306,9 +333,9 @@ export default function CalendarView() {
               }}
             />
         </Card>
-        <Card>
+        <Card className="lg:col-span-1 xl:col-span-1">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
+              <CardTitle className="flex items-center gap-2 text-base md:text-xl">
                 <CalendarIcon className="size-5" />
                 <span>
                   Appointments for {date ? format(date, 'PPP') : 'N/A'}
@@ -317,9 +344,9 @@ export default function CalendarView() {
             </CardHeader>
             <CardContent>
               <ScrollArea className="h-[400px]">
-                {todaysAppointments.length > 0 ? (
+                {appointmentsForSelectedDate.length > 0 ? (
                   <ul className="space-y-4 pr-4">
-                    {todaysAppointments.map((app) => (
+                    {appointmentsForSelectedDate.map((app) => (
                       <li
                         key={app.id}
                         className="flex items-start justify-between rounded-lg border p-4 transition-colors hover:bg-muted/50"
@@ -356,9 +383,9 @@ export default function CalendarView() {
                   </ul>
                 ) : (
                   <div className="flex h-48 flex-col items-center justify-center text-center">
-                    <p className="font-semibold">No appointments scheduled.</p>
+                    <p className="font-semibold">{searchTerm ? 'No matching appointments on this day.' : 'No appointments scheduled.'}</p>
                     <p className="text-sm text-muted-foreground">
-                      Select another day or add a new appointment.
+                      {searchTerm ? 'Check highlighted dates for results.' : 'Select another day or add a new appointment.'}
                     </p>
                   </div>
                 )}
@@ -384,3 +411,5 @@ export default function CalendarView() {
     </div>
   );
 }
+
+    
