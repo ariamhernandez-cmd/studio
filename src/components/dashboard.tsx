@@ -118,7 +118,7 @@ function TransactionForm({
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button size="sm" variant={type === 'Revenue' ? 'default' : 'outline'}>
+        <Button size="sm" variant={type === 'Revenue' ? 'default' : 'outline'} className={cn(type === 'Revenue' && 'bg-green-600 hover:bg-green-700')}>
           <PlusCircle className="mr-2 h-4 w-4" />
           Add {type}
         </Button>
@@ -207,7 +207,7 @@ export default function Dashboard() {
   const totalProfit = totalRevenue - totalExpenses;
 
   const chartData = [
-    { name: 'Revenue', value: totalRevenue, fill: 'hsl(var(--primary))' },
+    { name: 'Revenue', value: totalRevenue, fill: 'hsl(var(--chart-2))' },
     { name: 'Expenses', value: totalExpenses, fill: 'hsl(var(--destructive))' },
   ];
 
