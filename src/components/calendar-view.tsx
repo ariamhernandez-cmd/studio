@@ -1,15 +1,14 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { addDays, format, startOfDay } from 'date-fns';
-import { Calendar as CalendarIcon, PlusCircle } from 'lucide-react';
+import { Calendar as CalendarIcon, PlusCircle, Pencil, Trash2, MoreVertical } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -20,6 +19,22 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import {
   Form,
   FormControl,
@@ -38,6 +53,7 @@ import type { Appointment } from '@/lib/types';
 import { ScrollArea } from './ui/scroll-area';
 
 const appointmentSchema = z.object({
+  id: z.string().optional(),
   title: z.string().min(1, 'Title is required'),
   details: z.string().optional(),
   date: z.date(),
@@ -75,6 +91,8 @@ export default function CalendarView() {
   const [appointments, setAppointments] =
     useState<Appointment[]>(initialAppointments);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [appointmentToDelete, setAppointmentToDelete] = useState<Appointment | null>(null);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof appointmentSchema>>({
@@ -86,34 +104,78 @@ export default function CalendarView() {
     },
   });
 
+  useEffect(() => {
+    if (!isFormOpen) {
+      form.reset({
+        id: undefined,
+        title: '',
+        details: '',
+        date: date ? startOfDay(date) : new Date(),
+      });
+    }
+  }, [isFormOpen, date, form]);
+
   const onDateSelect = (selectedDate: Date | undefined) => {
     setDate(selectedDate);
     form.setValue('date', selectedDate ? startOfDay(selectedDate) : new Date());
   };
   
-  const onSubmit = (values: z.infer<typeof appointmentSchema>) => {
-    const newAppointment: Appointment = {
-      id: new Date().toISOString(),
-      ...values,
-    };
-    setAppointments([...appointments, newAppointment]);
-    toast({
-      title: 'Appointment Scheduled',
-      description: `"${values.title}" has been added to the calendar.`,
-    });
-    setIsFormOpen(false);
+  const handleEdit = (appointment: Appointment) => {
     form.reset({
-      title: '',
-      details: '',
-      date: date ? startOfDay(date) : new Date(),
+      ...appointment,
+      details: appointment.details || '',
     });
+    setIsFormOpen(true);
+  };
+
+  const handleDeleteClick = (appointment: Appointment) => {
+    setAppointmentToDelete(appointment);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const confirmDelete = () => {
+    if (appointmentToDelete) {
+      setAppointments(appointments.filter((app) => app.id !== appointmentToDelete.id));
+      toast({
+        title: 'Appointment Deleted',
+        description: `"${appointmentToDelete.title}" has been removed.`,
+      });
+      setIsDeleteDialogOpen(false);
+      setAppointmentToDelete(null);
+    }
+  };
+
+  const onSubmit = (values: z.infer<typeof appointmentSchema>) => {
+    if (values.id) {
+      // Update existing appointment
+      setAppointments(
+        appointments.map((app) => (app.id === values.id ? (values as Appointment) : app))
+      );
+      toast({
+        title: 'Appointment Updated',
+        description: `"${values.title}" has been updated.`,
+      });
+    } else {
+      // Create new appointment
+      const newAppointment: Appointment = {
+        id: new Date().toISOString(),
+        ...values,
+        details: values.details || '',
+      };
+      setAppointments([...appointments, newAppointment]);
+      toast({
+        title: 'Appointment Scheduled',
+        description: `"${values.title}" has been added to the calendar.`,
+      });
+    }
+    setIsFormOpen(false);
   };
 
   const todaysAppointments = appointments.filter(
     (app) =>
       date &&
       format(app.date, 'yyyy-MM-dd') === format(date, 'yyyy-MM-dd')
-  );
+  ).sort((a,b) => a.date.getTime() - b.date.getTime());
 
   return (
     <div className="flex h-full flex-col p-4 sm:p-6 lg:p-8">
@@ -128,7 +190,7 @@ export default function CalendarView() {
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Schedule New Appointment</DialogTitle>
+              <DialogTitle>{form.getValues('id') ? 'Edit' : 'Schedule New'} Appointment</DialogTitle>
             </DialogHeader>
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -153,8 +215,7 @@ export default function CalendarView() {
                       <FormLabel>Date</FormLabel>
                       <FormControl>
                         <div>
-                          {/* We use a hidden calendar input for the form and display a prettier button */}
-                          <Input type="date" value={format(field.value, 'yyyy-MM-dd')} onChange={e => field.onChange(new Date(e.target.value))} className="hidden" />
+                           <Input type="date" value={format(field.value, 'yyyy-MM-dd')} onChange={e => field.onChange(new Date(e.target.value))} className="hidden" />
                           <Button variant="outline" className="w-full justify-start text-left font-normal">
                             <CalendarIcon className="mr-2 h-4 w-4" />
                             {format(field.value, 'PPP')}
@@ -181,14 +242,14 @@ export default function CalendarView() {
                     </FormItem>
                   )}
                 />
-                <Button type="submit">Schedule</Button>
+                <Button type="submit">{form.getValues('id') ? 'Save Changes' : 'Schedule'}</Button>
               </form>
             </Form>
           </DialogContent>
         </Dialog>
       </header>
 
-      <div className="grid flex-1 grid-cols-1 gap-6 md:grid-cols-[auto_1fr] lg:grid-cols-[auto_1fr]">
+      <div className="grid flex-1 grid-cols-1 gap-6 md:grid-cols-[auto_1fr] lg:grid-cols-[350px_1fr]">
         <Card className="flex justify-center p-0 sm:p-3">
             <Calendar
               mode="single"
@@ -207,8 +268,12 @@ export default function CalendarView() {
               modifiersStyles={{
                   withAppointment: {
                       color: 'hsl(var(--primary-foreground))',
-                      backgroundColor: 'hsl(var(--primary))',
+                      backgroundColor: 'hsl(var(--accent))',
                       borderRadius: '0.25rem',
+                  },
+                  selected: {
+                    backgroundColor: 'hsl(var(--primary))',
+                    color: 'hsl(var(--primary-foreground))',
                   }
               }}
             />
@@ -229,12 +294,35 @@ export default function CalendarView() {
                     {todaysAppointments.map((app) => (
                       <li
                         key={app.id}
-                        className="rounded-lg border p-4 transition-colors hover:bg-muted/50"
+                        className="flex items-start justify-between rounded-lg border p-4 transition-colors hover:bg-muted/50"
                       >
-                        <h3 className="font-semibold">{app.title}</h3>
-                        <p className="text-sm text-muted-foreground">
-                          {app.details}
-                        </p>
+                        <div className="flex-1">
+                          <h3 className="font-semibold">{app.title}</h3>
+                          <p className="text-sm text-muted-foreground">
+                            {app.details}
+                          </p>
+                        </div>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 flex-shrink-0">
+                              <MoreVertical className="h-4 w-4" />
+                              <span className="sr-only">More options</span>
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => handleEdit(app)}>
+                              <Pencil className="mr-2 h-4 w-4" />
+                              Edit
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={() => handleDeleteClick(app)}
+                              className="text-red-600 focus:text-red-600"
+                            >
+                              <Trash2 className="mr-2 h-4 w-4" />
+                              Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </li>
                     ))}
                   </ul>
@@ -250,6 +338,23 @@ export default function CalendarView() {
             </CardContent>
           </Card>
       </div>
+      <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete the appointment
+              "{appointmentToDelete?.title}".
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDelete}>Delete</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
+
+    
