@@ -10,6 +10,7 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarFooter,
+  useSidebar,
 } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -25,6 +26,11 @@ import {
 
 export default function AppSidebar() {
   const pathname = usePathname();
+  const { setOpenMobile } = useSidebar();
+
+  const handleLinkClick = () => {
+    setOpenMobile(false);
+  };
 
   return (
     <Sidebar>
@@ -41,6 +47,7 @@ export default function AppSidebar() {
               asChild
               isActive={pathname === '/'}
               tooltip="Dashboard"
+              onClick={handleLinkClick}
             >
               <Link href="/">
                 <LayoutDashboard />
@@ -53,6 +60,7 @@ export default function AppSidebar() {
               asChild
               isActive={pathname === '/transactions'}
               tooltip="Transactions"
+               onClick={handleLinkClick}
             >
               <Link href="/transactions">
                 <List />
@@ -65,6 +73,7 @@ export default function AppSidebar() {
               asChild
               isActive={pathname === '/calendar'}
               tooltip="Calendar"
+               onClick={handleLinkClick}
             >
               <Link href="/calendar">
                 <Calendar />
@@ -77,6 +86,7 @@ export default function AppSidebar() {
               asChild
               isActive={pathname === '/ai-scheduling'}
               tooltip="AI Scheduling"
+               onClick={handleLinkClick}
             >
               <Link href="/ai-scheduling">
                 <Cpu />
@@ -93,6 +103,7 @@ export default function AppSidebar() {
               asChild
               isActive={pathname === '/settings'}
               tooltip="Settings"
+               onClick={handleLinkClick}
             >
               <Link href="/settings">
                 <Settings />
