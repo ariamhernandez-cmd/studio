@@ -17,6 +17,7 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -41,6 +42,7 @@ import {
   SelectValue,
 } from './ui/select';
 import { TransactionForm } from './transaction-form';
+import { Separator } from './ui/separator';
 
 const initialTransactions: Transaction[] = [
     { id: '1', type: 'Revenue', amount: 4500, description: 'Kitchen Remodel - Phase 1', date: new Date(), category: 'Remodeling' },
@@ -95,28 +97,6 @@ export default function TransactionsView() {
     <div className="flex-1 space-y-4 p-4 sm:p-6 lg:p-8">
        <header className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
         <h1 className="text-2xl font-bold md:text-3xl">Transactions</h1>
-         <div className="flex w-full gap-2 md:w-auto">
-            <TransactionForm type="Revenue" onSuccess={addTransaction}>
-              <Button
-                size="sm"
-                variant={'default'}
-                className={cn('flex-1', 'bg-green-600 hover:bg-green-700')}
-              >
-                <PlusCircle className="mr-2 h-4 w-4" />
-                Add Revenue
-              </Button>
-            </TransactionForm>
-            <TransactionForm type="Expense" onSuccess={addTransaction}>
-               <Button
-                size="sm"
-                variant={'destructive'}
-                className={'flex-1'}
-              >
-                <PlusCircle className="mr-2 h-4 w-4" />
-                Add Expense
-              </Button>
-            </TransactionForm>
-          </div>
       </header>
       
       <Card>
@@ -124,61 +104,86 @@ export default function TransactionsView() {
           <CardTitle className='flex items-center gap-2'><ListFilter /> Filter Transactions</CardTitle>
           <CardDescription>Refine your view of financial activities.</CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col gap-4 md:flex-row">
-            <div className="relative flex-1">
-                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input
-                    type="search"
-                    placeholder="Search by description..."
-                    className="pl-8"
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                />
+        <CardContent className="flex flex-col gap-4">
+            <div className="flex flex-col gap-4 md:flex-row">
+                <div className="relative flex-1">
+                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                    <Input
+                        type="search"
+                        placeholder="Search by description..."
+                        className="pl-8"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                    />
+                </div>
+                <Select value={typeFilter} onValueChange={setTypeFilter}>
+                    <SelectTrigger className="w-full md:w-[180px]">
+                        <SelectValue placeholder="Filter by type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">All Types</SelectItem>
+                        <SelectItem value="Revenue">Revenue</SelectItem>
+                        <SelectItem value="Expense">Expense</SelectItem>
+                    </SelectContent>
+                </Select>
+                <Popover>
+                    <PopoverTrigger asChild>
+                    <Button
+                        variant={'outline'}
+                        className={cn(
+                        'w-full justify-start text-left font-normal md:w-[280px]'
+                        )}
+                    >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {dateFilter?.from ? (
+                        dateFilter.to ? (
+                            <>
+                            {format(dateFilter.from, 'LLL dd, y')} -{' '}
+                            {format(dateFilter.to, 'LLL dd, y')}
+                            </>
+                        ) : (
+                            format(dateFilter.from, 'LLL dd, y')
+                        )
+                        ) : (
+                        <span>Pick a date</span>
+                        )}
+                    </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="end">
+                    <Calendar
+                        initialFocus
+                        mode="range"
+                        defaultMonth={dateFilter?.from}
+                        selected={dateFilter}
+                        onSelect={setDateFilter}
+                        numberOfMonths={2}
+                    />
+                    </PopoverContent>
+                </Popover>
             </div>
-            <Select value={typeFilter} onValueChange={setTypeFilter}>
-                <SelectTrigger className="w-full md:w-[180px]">
-                    <SelectValue placeholder="Filter by type" />
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem value="all">All Types</SelectItem>
-                    <SelectItem value="Revenue">Revenue</SelectItem>
-                    <SelectItem value="Expense">Expense</SelectItem>
-                </SelectContent>
-            </Select>
-            <Popover>
-                <PopoverTrigger asChild>
-                <Button
-                    variant={'outline'}
-                    className={cn(
-                    'w-full justify-start text-left font-normal md:w-[280px]'
-                    )}
-                >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {dateFilter?.from ? (
-                    dateFilter.to ? (
-                        <>
-                        {format(dateFilter.from, 'LLL dd, y')} -{' '}
-                        {format(dateFilter.to, 'LLL dd, y')}
-                        </>
-                    ) : (
-                        format(dateFilter.from, 'LLL dd, y')
-                    )
-                    ) : (
-                    <span>Pick a date</span>
-                    )}
-                </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="end">
-                <Calendar
-                    initialFocus
-                    mode="range"
-                    defaultMonth={dateFilter?.from}
-                    selected={dateFilter}
-                    onSelect={setDateFilter}
-                    numberOfMonths={2}
-                />
-                </PopoverContent>
-            </Popover>
+            <Separator />
+             <div className="flex flex-col w-full gap-2 md:w-auto md:flex-row">
+                <TransactionForm type="Revenue" onSuccess={addTransaction}>
+                  <Button
+                    size="sm"
+                    variant={'default'}
+                    className={cn('flex-1', 'bg-green-600 hover:bg-green-700')}
+                  >
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    Add Revenue
+                  </Button>
+                </TransactionForm>
+                <TransactionForm type="Expense" onSuccess={addTransaction}>
+                   <Button
+                    size="sm"
+                    variant={'destructive'}
+                    className={'flex-1'}
+                  >
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    Add Expense
+                  </Button>
+                </TransactionForm>
+              </div>
         </CardContent>
       </Card>
 
@@ -243,3 +248,5 @@ export default function TransactionsView() {
     </div>
   );
 }
+
+    
