@@ -35,6 +35,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import type { Appointment } from '@/lib/types';
+import { ScrollArea } from './ui/scroll-area';
 
 const appointmentSchema = z.object({
   title: z.string().min(1, 'Title is required'),
@@ -185,28 +186,34 @@ export default function CalendarView() {
         </Dialog>
       </header>
 
-      <div className="grid flex-1 gap-6 md:grid-cols-1 lg:grid-cols-[auto_1fr]">
-        <div className="lg:col-span-1">
-          <Card className="flex justify-center p-0 sm:p-3">
+      <div className="grid flex-1 grid-cols-1 gap-6 md:grid-cols-[340px_1fr] lg:grid-cols-[auto_1fr]">
+        <div className="md:col-span-1">
+          <Card className="p-0 sm:p-3">
             <Calendar
               mode="single"
               selected={date}
               onSelect={onDateSelect}
-              className="p-0 sm:p-3"
+              className="p-0"
+              classNames={{
+                month: 'w-full space-y-4',
+                table: 'w-full border-collapse',
+                head_row: 'flex justify-around',
+                row: 'flex w-full mt-2 justify-around',
+              }}
               modifiers={{
-                  // Highlight days with appointments
                   withAppointment: appointments.map(app => app.date)
               }}
               modifiersStyles={{
                   withAppointment: {
                       color: 'hsl(var(--primary-foreground))',
-                      backgroundColor: 'hsl(var(--primary))',
+                      backgroundColor: 'hsl(var(--accent))',
+                      borderRadius: '0.25rem',
                   }
               }}
             />
           </Card>
         </div>
-        <div className="lg:col-span-1">
+        <div className="md:col-span-1">
           <Card className="h-full">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -217,28 +224,30 @@ export default function CalendarView() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              {todaysAppointments.length > 0 ? (
-                <ul className="space-y-4">
-                  {todaysAppointments.map((app) => (
-                    <li
-                      key={app.id}
-                      className="rounded-lg border p-4 transition-colors hover:bg-muted/50"
-                    >
-                      <h3 className="font-semibold">{app.title}</h3>
-                      <p className="text-sm text-muted-foreground">
-                        {app.details}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <div className="flex h-48 flex-col items-center justify-center text-center">
-                  <p className="font-semibold">No appointments scheduled.</p>
-                  <p className="text-sm text-muted-foreground">
-                    Select another day or add a new appointment.
-                  </p>
-                </div>
-              )}
+              <ScrollArea className="h-[400px]">
+                {todaysAppointments.length > 0 ? (
+                  <ul className="space-y-4 pr-4">
+                    {todaysAppointments.map((app) => (
+                      <li
+                        key={app.id}
+                        className="rounded-lg border p-4 transition-colors hover:bg-muted/50"
+                      >
+                        <h3 className="font-semibold">{app.title}</h3>
+                        <p className="text-sm text-muted-foreground">
+                          {app.details}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <div className="flex h-48 flex-col items-center justify-center text-center">
+                    <p className="font-semibold">No appointments scheduled.</p>
+                    <p className="text-sm text-muted-foreground">
+                      Select another day or add a new appointment.
+                    </p>
+                  </div>
+                )}
+              </ScrollArea>
             </CardContent>
           </Card>
         </div>
