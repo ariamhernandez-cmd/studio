@@ -8,6 +8,7 @@ import {
 } from '@/components/ui/sidebar';
 import { Toaster } from '@/components/ui/toaster';
 import AppSidebar from '@/components/app-sidebar';
+import AppHeader from '@/components/app-header';
 
 export const metadata: Metadata = {
   title: 'Renovate Central',
@@ -35,7 +36,10 @@ export default function RootLayout({
         <SidebarProvider>
           <div className="flex min-h-screen">
             <AppSidebar />
-            <SidebarInset>{children}</SidebarInset>
+            <SidebarInset>
+              <AppHeader />
+              {children}
+            </SidebarInset>
           </div>
           <Toaster />
         </SidebarProvider>
