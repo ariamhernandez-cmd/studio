@@ -51,6 +51,8 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import type { Appointment } from '@/lib/types';
 import { ScrollArea } from './ui/scroll-area';
+import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
+import { cn } from '@/lib/utils';
 
 const appointmentSchema = z.object({
   id: z.string().optional(),
@@ -146,10 +148,15 @@ export default function CalendarView() {
   };
 
   const onSubmit = (values: z.infer<typeof appointmentSchema>) => {
-    if (values.id) {
+    const processedValues = {
+        ...values,
+        date: startOfDay(values.date),
+    };
+
+    if (processedValues.id) {
       // Update existing appointment
       setAppointments(
-        appointments.map((app) => (app.id === values.id ? (values as Appointment) : app))
+        appointments.map((app) => (app.id === processedValues.id ? (processedValues as Appointment) : app))
       );
       toast({
         title: 'Appointment Updated',
@@ -159,7 +166,7 @@ export default function CalendarView() {
       // Create new appointment
       const newAppointment: Appointment = {
         id: new Date().toISOString(),
-        ...values,
+        ...processedValues,
         details: values.details || '',
       };
       setAppointments([...appointments, newAppointment]);
@@ -211,17 +218,39 @@ export default function CalendarView() {
                   control={form.control}
                   name="date"
                   render={({ field }) => (
-                    <FormItem>
+                    <FormItem className='flex flex-col'>
                       <FormLabel>Date</FormLabel>
-                      <FormControl>
-                        <div>
-                           <Input type="date" value={format(field.value, 'yyyy-MM-dd')} onChange={e => field.onChange(new Date(e.target.value))} className="hidden" />
-                          <Button variant="outline" className="w-full justify-start text-left font-normal">
-                            <CalendarIcon className="mr-2 h-4 w-4" />
-                            {format(field.value, 'PPP')}
-                          </Button>
-                        </div>
-                      </FormControl>
+                        <Popover>
+                            <PopoverTrigger asChild>
+                                <FormControl>
+                                    <Button
+                                    variant={"outline"}
+                                    className={cn(
+                                        "w-full pl-3 text-left font-normal",
+                                        !field.value && "text-muted-foreground"
+                                    )}
+                                    >
+                                    {field.value ? (
+                                        format(field.value, "PPP")
+                                    ) : (
+                                        <span>Pick a date</span>
+                                    )}
+                                    <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                    </Button>
+                                </FormControl>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0" align="start">
+                                <Calendar
+                                    mode="single"
+                                    selected={field.value}
+                                    onSelect={field.onChange}
+                                    disabled={(date) =>
+                                        date < new Date("1900-01-01")
+                                    }
+                                    initialFocus
+                                />
+                            </PopoverContent>
+                        </Popover>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -249,7 +278,7 @@ export default function CalendarView() {
         </Dialog>
       </header>
 
-      <div className="grid flex-1 grid-cols-1 gap-6 md:grid-cols-[auto_1fr] lg:grid-cols-[350px_1fr]">
+      <div className="grid flex-1 grid-cols-1 gap-6 lg:grid-cols-[350px_1fr]">
         <Card className="flex justify-center p-0 sm:p-3">
             <Calendar
               mode="single"
@@ -263,13 +292,12 @@ export default function CalendarView() {
                 row: 'flex w-full mt-2 justify-around',
               }}
               modifiers={{
-                  withAppointment: appointments.map(app => app.date)
+                  withAppointment: appointments.map(app => startOfDay(app.date))
               }}
               modifiersStyles={{
                   withAppointment: {
                       color: 'hsl(var(--primary-foreground))',
                       backgroundColor: 'hsl(var(--accent))',
-                      borderRadius: '0.25rem',
                   },
                   selected: {
                     backgroundColor: 'hsl(var(--primary))',
@@ -349,12 +377,10 @@ export default function CalendarView() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDelete}>Delete</AlertDialogAction>
+            <AlertDialogAction onClick={confirmDelete} className={buttonVariants({ variant: "destructive" })}>Delete</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </div>
   );
 }
-
-    
