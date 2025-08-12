@@ -450,7 +450,7 @@ export default function CalendarView() {
                                 <h4 className="text-xs font-semibold text-muted-foreground">Attachments:</h4>
                                 <div className="flex flex-wrap gap-2 mt-1">
                                     {app.attachments.map((file, index) => (
-                                        <Badge key={index} variant="secondary" className="flex items-center gap-1">
+                                        <Badge key={`${app.id}-file-${index}`} variant="secondary" className="flex items-center gap-1">
                                             <Paperclip className="h-3 w-3"/>
                                             {file.name}
                                         </Badge>
@@ -513,3 +513,5 @@ export default function CalendarView() {
     </div>
   );
 }
+
+    
