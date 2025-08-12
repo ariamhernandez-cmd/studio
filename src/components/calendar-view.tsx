@@ -2,7 +2,8 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { addDays, format, startOfDay, isSameDay } from 'date-fns';
+import { addDays, format, startOfDay, isSameDay, isWithinInterval } from 'date-fns';
+import type { DateRange } from 'react-day-picker';
 import { Calendar as CalendarIcon, PlusCircle, Pencil, Trash2, MoreVertical, Search } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
@@ -96,6 +97,7 @@ export default function CalendarView() {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [appointmentToDelete, setAppointmentToDelete] = useState<Appointment | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof appointmentSchema>>({
@@ -108,16 +110,22 @@ export default function CalendarView() {
   });
 
   const filteredAppointments = useMemo(() => {
-    if (!searchTerm) return appointments;
-    return appointments.filter(
-      (app) =>
-        app.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (app.details &&
-          app.details.toLowerCase().includes(searchTerm.toLowerCase()))
-    );
-  }, [appointments, searchTerm]);
+    return appointments.filter(app => {
+      const isInDateRange = dateRange?.from && dateRange?.to
+        ? isWithinInterval(app.date, { start: dateRange.from, end: dateRange.to })
+        : true; // If no range, include all
+
+      const matchesSearchTerm = searchTerm
+        ? app.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          (app.details && app.details.toLowerCase().includes(searchTerm.toLowerCase()))
+        : true; // If no search term, include all
+
+      return isInDateRange && matchesSearchTerm;
+    });
+  }, [appointments, searchTerm, dateRange]);
 
   const appointmentsForSelectedDate = useMemo(() => {
+    // This list should also be based on the globally filtered appointments
     return filteredAppointments
       .filter((app) => date && isSameDay(app.date, date))
       .sort((a, b) => a.date.getTime() - b.date.getTime());
@@ -200,17 +208,7 @@ export default function CalendarView() {
       <header className="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <h1 className="text-2xl font-bold md:text-3xl">Calendar</h1>
         <div className="flex w-full flex-col gap-4 sm:w-auto sm:flex-row sm:items-center">
-            <div className="relative">
-                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input
-                type="search"
-                placeholder="Search appointments..."
-                className="w-full pl-8 sm:w-[200px] lg:w-[250px]"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                />
-            </div>
-            <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
+             <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
                 <DialogTrigger asChild>
                 <Button className="w-full sm:w-auto">
                     <PlusCircle className="mr-2" />
@@ -301,6 +299,57 @@ export default function CalendarView() {
         </div>
       </header>
 
+      <div className="mb-6 flex flex-col gap-4 rounded-lg border bg-card p-4 sm:flex-row">
+            <div className="relative flex-1">
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input
+                type="search"
+                placeholder="Search appointments..."
+                className="w-full pl-8 sm:w-auto"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                />
+            </div>
+             <Popover>
+                <PopoverTrigger asChild>
+                <Button
+                    variant={'outline'}
+                    className={cn(
+                    'w-full justify-start text-left font-normal sm:w-[240px]'
+                    )}
+                >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {dateRange?.from ? (
+                        dateRange.to ? (
+                            <>
+                            {format(dateRange.from, 'LLL dd, y')} -{' '}
+                            {format(dateRange.to, 'LLL dd, y')}
+                            </>
+                        ) : (
+                            format(dateRange.from, 'LLL dd, y')
+                        )
+                        ) : (
+                        <span>Filter by date...</span>
+                    )}
+                </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="end">
+                <Calendar
+                    initialFocus
+                    mode="range"
+                    defaultMonth={dateRange?.from}
+                    selected={dateRange}
+                    onSelect={setDateRange}
+                    numberOfMonths={2}
+                />
+                </PopoverContent>
+            </Popover>
+            <Button variant="ghost" onClick={() => {
+                setSearchTerm('');
+                setDateRange(undefined);
+            }}>Clear</Button>
+      </div>
+
       <div className="grid flex-1 grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-[350px_1fr]">
         <Card className="flex flex-col p-3">
             <Calendar
@@ -316,15 +365,17 @@ export default function CalendarView() {
               }}
               modifiers={{
                   withAppointment: appointments.map(app => startOfDay(app.date)),
-                  searched: searchTerm ? filteredAppointments.map(app => startOfDay(app.date)) : []
+                  searched: searchTerm || dateRange ? filteredAppointments.map(app => startOfDay(app.date)) : []
               }}
               modifiersStyles={{
                   withAppointment: {
                       backgroundColor: 'hsl(var(--accent))',
+                      color: 'hsl(var(--accent-foreground))',
                   },
                   searched: {
                     color: 'hsl(var(--primary-foreground))',
-                    backgroundColor: 'hsl(var(--primary))'
+                    backgroundColor: 'hsl(var(--primary))',
+                    opacity: 0.8,
                   },
                   selected: {
                     backgroundColor: 'hsl(var(--primary))',
@@ -383,9 +434,9 @@ export default function CalendarView() {
                   </ul>
                 ) : (
                   <div className="flex h-48 flex-col items-center justify-center text-center">
-                    <p className="font-semibold">{searchTerm ? 'No matching appointments on this day.' : 'No appointments scheduled.'}</p>
+                    <p className="font-semibold">{searchTerm || dateRange ? 'No matching appointments on this day.' : 'No appointments scheduled.'}</p>
                     <p className="text-sm text-muted-foreground">
-                      {searchTerm ? 'Check highlighted dates for results.' : 'Select another day or add a new appointment.'}
+                      {searchTerm || dateRange ? 'Check highlighted dates for results.' : 'Select another day or add a new appointment.'}
                     </p>
                   </div>
                 )}
@@ -411,5 +462,3 @@ export default function CalendarView() {
     </div>
   );
 }
-
-    
