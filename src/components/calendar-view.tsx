@@ -4,7 +4,7 @@
 import { useState, useEffect } from 'react';
 import { addDays, format, startOfDay } from 'date-fns';
 import { Calendar as CalendarIcon, PlusCircle, Pencil, Trash2, MoreVertical } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import {
   Card,
