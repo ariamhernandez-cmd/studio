@@ -9,6 +9,7 @@ import {
   Search,
   ListFilter,
   DollarSign,
+  PlusCircle,
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -39,6 +40,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from './ui/select';
+import { TransactionForm } from './transaction-form';
 
 const initialTransactions: Transaction[] = [
     { id: '1', type: 'Revenue', amount: 4500, description: 'Kitchen Remodel - Phase 1', date: new Date(), category: 'Remodeling' },
@@ -66,6 +68,11 @@ export default function TransactionsView() {
     to: new Date(),
   });
 
+  const addTransaction = (newTransaction: Transaction) => {
+    const updatedTransactions = [newTransaction, ...transactions];
+    setTransactions(updatedTransactions);
+  };
+
   useEffect(() => {
     let result = transactions.filter(transaction => {
         // Search term filter
@@ -75,7 +82,7 @@ export default function TransactionsView() {
         const matchesType = typeFilter === 'all' || transaction.type.toLowerCase() === typeFilter.toLowerCase();
 
         // Date range filter
-        const matchesDate = dateFilter?.from && dateFilter?.to && isWithinInterval(transaction.date, { start: dateFilter.from, end: dateFilter.to });
+        const matchesDate = !dateFilter?.from || !dateFilter?.to || isWithinInterval(transaction.date, { start: dateFilter.from, end: dateFilter.to });
 
         return matchesSearch && matchesType && matchesDate;
     });
@@ -86,8 +93,30 @@ export default function TransactionsView() {
 
   return (
     <div className="flex-1 space-y-4 p-4 sm:p-6 lg:p-8">
-       <header className="mb-6 flex items-center justify-between">
+       <header className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
         <h1 className="text-2xl font-bold md:text-3xl">Transactions</h1>
+         <div className="flex w-full gap-2 md:w-auto">
+            <TransactionForm type="Revenue" onSuccess={addTransaction}>
+              <Button
+                size="sm"
+                variant={'default'}
+                className={cn('flex-1', 'bg-green-600 hover:bg-green-700')}
+              >
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Add Revenue
+              </Button>
+            </TransactionForm>
+            <TransactionForm type="Expense" onSuccess={addTransaction}>
+               <Button
+                size="sm"
+                variant={'destructive'}
+                className={'flex-1'}
+              >
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Add Expense
+              </Button>
+            </TransactionForm>
+          </div>
       </header>
       
       <Card>
