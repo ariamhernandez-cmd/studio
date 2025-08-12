@@ -72,7 +72,7 @@ export default function TransactionsView() {
         const matchesSearch = transaction.description.toLowerCase().includes(searchTerm.toLowerCase());
         
         // Type filter
-        const matchesType = typeFilter === 'all' || transaction.type.toLowerCase() === typeFilter;
+        const matchesType = typeFilter === 'all' || transaction.type === typeFilter;
 
         // Date range filter
         const matchesDate = dateFilter?.from && dateFilter?.to && isWithinInterval(transaction.date, { start: dateFilter.from, end: dateFilter.to });
@@ -107,7 +107,7 @@ export default function TransactionsView() {
                 />
             </div>
             <Select value={typeFilter} onValueChange={setTypeFilter}>
-                <SelectTrigger className="md:w-[180px]">
+                <SelectTrigger className="w-full md:w-[180px]">
                     <SelectValue placeholder="Filter by type" />
                 </SelectTrigger>
                 <SelectContent>
@@ -214,3 +214,5 @@ export default function TransactionsView() {
     </div>
   );
 }
+
+    
