@@ -213,7 +213,7 @@ export default function Dashboard() {
 
   const chartData = [
     { name: 'Revenue', value: totalRevenue, fill: 'hsl(var(--chart-2))' },
-    { name: 'Expenses', value: totalExpenses, fill: 'hsl(var(--destructive))' },
+    { name: 'Expenses', value: totalExpenses, fill: 'hsl(var(--chart-1))' },
   ];
 
   return (
@@ -339,7 +339,7 @@ export default function Dashboard() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Description</TableHead>
-                  <TableHead>Type</TableHead>
+                  <TableHead className="hidden sm:table-cell">Type</TableHead>
                   <TableHead className="text-right">Amount</TableHead>
                 </TableRow>
               </TableHeader>
@@ -348,9 +348,9 @@ export default function Dashboard() {
                   <TableRow key={transaction.id}>
                     <TableCell>
                       <div className="font-medium">{transaction.description}</div>
-                      <div className="text-sm text-muted-foreground">{format(transaction.date, 'PPP')}</div>
+                      <div className="text-sm text-muted-foreground md:hidden">{format(transaction.date, 'PPP')}</div>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="hidden sm:table-cell">
                       <span
                         className={cn(
                           'rounded-full px-2 py-1 text-xs',

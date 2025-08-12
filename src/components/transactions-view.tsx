@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -161,27 +162,27 @@ export default function TransactionsView() {
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead>Date</TableHead>
                         <TableHead>Description</TableHead>
-                        <TableHead>Category</TableHead>
-                        <TableHead>Type</TableHead>
+                        <TableHead className="hidden sm:table-cell">Date</TableHead>
+                        <TableHead className="hidden md:table-cell">Category</TableHead>
+                        <TableHead className="hidden sm:table-cell">Type</TableHead>
                         <TableHead className="text-right">Amount</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
                     {filteredTransactions.map((transaction) => (
                     <TableRow key={transaction.id}>
-                        <TableCell className="hidden text-sm text-muted-foreground md:table-cell">
-                          {format(transaction.date, 'PPP')}
-                        </TableCell>
                         <TableCell>
                           <div className="font-medium">{transaction.description}</div>
-                           <div className="text-sm text-muted-foreground md:hidden">{format(transaction.date, 'MMM d, yyyy')}</div>
+                           <div className="text-sm text-muted-foreground sm:hidden">{format(transaction.date, 'MMM d, yyyy')}</div>
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="hidden text-sm text-muted-foreground sm:table-cell">
+                          {format(transaction.date, 'PPP')}
+                        </TableCell>
+                        <TableCell className="hidden md:table-cell">
                            <span className="text-sm text-muted-foreground">{transaction.category}</span>
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="hidden sm:table-cell">
                         <span
                             className={cn(
                             'rounded-full px-2 py-1 text-xs',

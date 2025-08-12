@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -115,7 +116,7 @@ export default function CalendarView() {
 
   return (
     <div className="flex h-full flex-col p-4 sm:p-6 lg:p-8">
-      <header className="mb-6 flex items-center justify-between">
+      <header className="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <h1 className="text-2xl font-bold md:text-3xl">Calendar</h1>
         <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
           <DialogTrigger asChild>
@@ -184,14 +185,14 @@ export default function CalendarView() {
         </Dialog>
       </header>
 
-      <div className="grid flex-1 gap-6 md:grid-cols-3 lg:grid-cols-[1fr_2fr]">
-        <div className="md:col-span-1">
-          <Card className="flex justify-center">
+      <div className="grid flex-1 gap-6 md:grid-cols-1 lg:grid-cols-[auto_1fr]">
+        <div className="lg:col-span-1">
+          <Card className="flex justify-center p-0 sm:p-3">
             <Calendar
               mode="single"
               selected={date}
               onSelect={onDateSelect}
-              className="p-3"
+              className="p-0 sm:p-3"
               modifiers={{
                   // Highlight days with appointments
                   withAppointment: appointments.map(app => app.date)
@@ -205,7 +206,7 @@ export default function CalendarView() {
             />
           </Card>
         </div>
-        <div className="md:col-span-2 lg:col-span-1">
+        <div className="lg:col-span-1">
           <Card className="h-full">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
