@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -118,7 +119,11 @@ function TransactionForm({
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button size="sm" variant={type === 'Revenue' ? 'default' : 'outline'} className={cn(type === 'Revenue' && 'bg-green-600 hover:bg-green-700')}>
+        <Button
+          size="sm"
+          variant={type === 'Revenue' ? 'default' : 'destructive'}
+          className={cn(type === 'Revenue' && 'bg-green-600 hover:bg-green-700')}
+        >
           <PlusCircle className="mr-2 h-4 w-4" />
           Add {type}
         </Button>
