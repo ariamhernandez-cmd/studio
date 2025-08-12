@@ -152,12 +152,14 @@ export default function CalendarView() {
                     <FormItem>
                       <FormLabel>Date</FormLabel>
                       <FormControl>
-                        {/* We use a hidden calendar input for the form and display a prettier button */}
-                        <Input type="date" value={format(field.value, 'yyyy-MM-dd')} onChange={e => field.onChange(new Date(e.target.value))} className="hidden" />
-                        <Button variant="outline" className="w-full justify-start text-left font-normal">
-                          <CalendarIcon className="mr-2 h-4 w-4" />
-                          {format(field.value, 'PPP')}
-                        </Button>
+                        <div>
+                          {/* We use a hidden calendar input for the form and display a prettier button */}
+                          <Input type="date" value={format(field.value, 'yyyy-MM-dd')} onChange={e => field.onChange(new Date(e.target.value))} className="hidden" />
+                          <Button variant="outline" className="w-full justify-start text-left font-normal">
+                            <CalendarIcon className="mr-2 h-4 w-4" />
+                            {format(field.value, 'PPP')}
+                          </Button>
+                        </div>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
