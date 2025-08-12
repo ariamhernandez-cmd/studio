@@ -20,6 +20,7 @@ import {
   Cpu,
   LogOut,
   Settings,
+  List,
 } from 'lucide-react';
 
 export default function AppSidebar() {
@@ -44,6 +45,18 @@ export default function AppSidebar() {
               <Link href="/">
                 <LayoutDashboard />
                 <span>Dashboard</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={pathname === '/transactions'}
+              tooltip="Transactions"
+            >
+              <Link href="/transactions">
+                <List />
+                <span>Transactions</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
