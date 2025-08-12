@@ -220,14 +220,17 @@ export default function TransactionsView() {
                             className={cn(
                             'rounded-full px-2 py-1 text-xs',
                             transaction.type === 'Revenue'
-                                ? 'bg-green-100 text-green-800'
-                                : 'bg-red-100 text-red-800'
+                                ? 'bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-400'
+                                : 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-400'
                             )}
                         >
                             {transaction.type}
                         </span>
                         </TableCell>
-                        <TableCell className="text-right font-medium">
+                        <TableCell className={cn(
+                          "text-right font-medium",
+                          transaction.type === 'Revenue' ? 'text-green-600 dark:text-green-500' : 'text-red-600 dark:text-red-500'
+                        )}>
                           ${transaction.amount.toLocaleString()}
                         </TableCell>
                     </TableRow>
@@ -247,5 +250,3 @@ export default function TransactionsView() {
     </div>
   );
 }
-
-    
