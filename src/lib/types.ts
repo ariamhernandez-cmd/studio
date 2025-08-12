@@ -12,4 +12,5 @@ export type Appointment = {
   title: string;
   date: Date;
   details: string;
+  attachments?: File[];
 };

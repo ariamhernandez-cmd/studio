@@ -4,7 +4,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { addDays, format, startOfDay, isSameDay, isWithinInterval } from 'date-fns';
 import type { DateRange } from 'react-day-picker';
-import { Calendar as CalendarIcon, PlusCircle, Pencil, Trash2, MoreVertical, Search } from 'lucide-react';
+import { Calendar as CalendarIcon, PlusCircle, Pencil, Trash2, MoreVertical, Search, Paperclip, X } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import {
@@ -54,12 +54,14 @@ import type { Appointment } from '@/lib/types';
 import { ScrollArea } from './ui/scroll-area';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { cn } from '@/lib/utils';
+import { Badge } from './ui/badge';
 
 const appointmentSchema = z.object({
   id: z.string().optional(),
   title: z.string().min(1, 'Title is required'),
   details: z.string().optional(),
   date: z.date(),
+  attachments: z.any().optional(), // We'll handle file validation manually
 });
 
 const initialAppointments: Appointment[] = [
@@ -98,6 +100,7 @@ export default function CalendarView() {
   const [appointmentToDelete, setAppointmentToDelete] = useState<Appointment | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof appointmentSchema>>({
@@ -106,8 +109,20 @@ export default function CalendarView() {
       title: '',
       details: '',
       date: date ? startOfDay(date) : new Date(),
+      attachments: [],
     },
   });
+  
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (event.target.files) {
+      setSelectedFiles(prevFiles => [...prevFiles, ...Array.from(event.target.files!)]);
+    }
+  };
+
+  const removeFile = (index: number) => {
+    setSelectedFiles(prevFiles => prevFiles.filter((_, i) => i !== index));
+  };
+
 
   const filteredAppointments = useMemo(() => {
     return appointments.filter(app => {
@@ -138,7 +153,9 @@ export default function CalendarView() {
         title: '',
         details: '',
         date: date ? startOfDay(date) : new Date(),
+        attachments: [],
       });
+      setSelectedFiles([]);
     }
   }, [isFormOpen, date, form]);
 
@@ -154,6 +171,7 @@ export default function CalendarView() {
       ...appointment,
       details: appointment.details || '',
     });
+    setSelectedFiles(appointment.attachments || []);
     setIsFormOpen(true);
   };
 
@@ -178,6 +196,7 @@ export default function CalendarView() {
     const processedValues = {
         ...values,
         date: startOfDay(values.date),
+        attachments: selectedFiles,
     };
 
     if (processedValues.id) {
@@ -291,6 +310,25 @@ export default function CalendarView() {
                         </FormItem>
                         )}
                     />
+                    <FormItem>
+                        <FormLabel>Attachments (Optional)</FormLabel>
+                        <FormControl>
+                            <Input type="file" multiple onChange={handleFileChange} className="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20"/>
+                        </FormControl>
+                        {selectedFiles.length > 0 && (
+                            <div className="mt-2 space-y-2">
+                                {selectedFiles.map((file, index) => (
+                                    <div key={index} className="flex items-center justify-between text-sm p-2 rounded-md bg-muted">
+                                        <span className="truncate">{file.name}</span>
+                                        <Button type="button" variant="ghost" size="icon" className="h-6 w-6" onClick={() => removeFile(index)}>
+                                            <X className="h-4 w-4" />
+                                        </Button>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                        <FormMessage />
+                    </FormItem>
                     <Button type="submit">{form.getValues('id') ? 'Save Changes' : 'Schedule'}</Button>
                     </form>
                 </Form>
@@ -350,7 +388,7 @@ export default function CalendarView() {
             }}>Clear</Button>
       </div>
 
-      <div className="grid flex-1 grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-[350px_1fr]">
+      <div className="grid flex-1 grid-cols-1 gap-6 lg:grid-cols-3 xl:grid-cols-[350px_1fr]">
         <Card className="flex flex-col p-3">
             <Calendar
               mode="single"
@@ -384,7 +422,7 @@ export default function CalendarView() {
               }}
             />
         </Card>
-        <Card className="lg:col-span-1 xl:col-span-1">
+        <Card className="lg:col-span-2 xl:col-span-1">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base md:text-xl">
                 <CalendarIcon className="size-5" />
@@ -407,6 +445,19 @@ export default function CalendarView() {
                           <p className="text-sm text-muted-foreground">
                             {app.details}
                           </p>
+                          {app.attachments && app.attachments.length > 0 && (
+                            <div className="mt-2">
+                                <h4 className="text-xs font-semibold text-muted-foreground">Attachments:</h4>
+                                <div className="flex flex-wrap gap-2 mt-1">
+                                    {app.attachments.map((file, index) => (
+                                        <Badge key={index} variant="secondary" className="flex items-center gap-1">
+                                            <Paperclip className="h-3 w-3"/>
+                                            {file.name}
+                                        </Badge>
+                                    ))}
+                                </div>
+                            </div>
+                          )}
                         </div>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
