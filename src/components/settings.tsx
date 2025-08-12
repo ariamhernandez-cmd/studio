@@ -168,7 +168,7 @@ export default function Settings() {
   };
 
   return (
-    <div className="container mx-auto max-w-2xl p-4 sm:p-6 lg:p-8">
+    <div className="container mx-auto max-w-4xl p-4 sm:p-6 lg:p-8">
        <header className="mb-8">
         <h1 className="text-3xl font-bold tracking-tight md:text-4xl">
           Settings
@@ -247,7 +247,7 @@ export default function Settings() {
             <CardContent>
             <Form {...themeForm}>
                 <form onSubmit={themeForm.handleSubmit(onThemeSubmit)} className="space-y-6">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <FormField
                             control={themeForm.control}
                             name="background"

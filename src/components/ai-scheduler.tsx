@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -215,12 +216,12 @@ export default function AIScheduler() {
           <h2 className="text-2xl font-semibold">Estimation Results</h2>
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
+              <CardTitle className="flex items-center gap-2 text-base md:text-xl">
                 <CalendarClock /> Estimated Timeline
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-3xl font-bold text-primary">
+              <p className="text-2xl font-bold text-primary md:text-3xl">
                 {result.estimatedTimeline}
               </p>
             </CardContent>
@@ -228,12 +229,12 @@ export default function AIScheduler() {
 
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
+              <CardTitle className="flex items-center gap-2 text-base md:text-xl">
                 <ClipboardList /> Suggested Tasks
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="whitespace-pre-line text-muted-foreground">
+              <p className="whitespace-pre-line text-sm text-muted-foreground md:text-base">
                 {result.suggestedTasks}
               </p>
             </CardContent>
@@ -242,12 +243,12 @@ export default function AIScheduler() {
           {result.potentialRisks && (
             <Card className="border-amber-500/50 bg-amber-500/5">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-amber-700 dark:text-amber-500">
+                <CardTitle className="flex items-center gap-2 text-base text-amber-700 dark:text-amber-500 md:text-xl">
                   <ShieldAlert /> Potential Risks
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="whitespace-pre-line text-amber-800 dark:text-amber-400">
+                <p className="whitespace-pre-line text-sm text-amber-800 dark:text-amber-400 md:text-base">
                   {result.potentialRisks}
                 </p>
               </CardContent>

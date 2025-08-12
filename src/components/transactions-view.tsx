@@ -72,7 +72,7 @@ export default function TransactionsView() {
         const matchesSearch = transaction.description.toLowerCase().includes(searchTerm.toLowerCase());
         
         // Type filter
-        const matchesType = typeFilter === 'all' || transaction.type === typeFilter;
+        const matchesType = typeFilter === 'all' || transaction.type.toLowerCase() === typeFilter.toLowerCase();
 
         // Date range filter
         const matchesDate = dateFilter?.from && dateFilter?.to && isWithinInterval(transaction.date, { start: dateFilter.from, end: dateFilter.to });
@@ -214,5 +214,3 @@ export default function TransactionsView() {
     </div>
   );
 }
-
-    

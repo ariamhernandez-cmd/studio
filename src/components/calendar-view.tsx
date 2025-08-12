@@ -186,16 +186,15 @@ export default function CalendarView() {
         </Dialog>
       </header>
 
-      <div className="grid flex-1 grid-cols-1 gap-6 md:grid-cols-[340px_1fr] lg:grid-cols-[auto_1fr]">
-        <div className="md:col-span-1">
-          <Card className="p-0 sm:p-3">
+      <div className="grid flex-1 grid-cols-1 gap-6 md:grid-cols-[auto_1fr] lg:grid-cols-[auto_1fr]">
+        <Card className="flex justify-center p-0 sm:p-3">
             <Calendar
               mode="single"
               selected={date}
               onSelect={onDateSelect}
               className="p-0"
               classNames={{
-                month: 'w-full space-y-4',
+                month: 'space-y-4 p-3 sm:p-0',
                 table: 'w-full border-collapse',
                 head_row: 'flex justify-around',
                 row: 'flex w-full mt-2 justify-around',
@@ -211,10 +210,8 @@ export default function CalendarView() {
                   }
               }}
             />
-          </Card>
-        </div>
-        <div className="md:col-span-1">
-          <Card className="h-full">
+        </Card>
+        <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <CalendarIcon className="size-5" />
@@ -250,7 +247,6 @@ export default function CalendarView() {
               </ScrollArea>
             </CardContent>
           </Card>
-        </div>
       </div>
     </div>
   );

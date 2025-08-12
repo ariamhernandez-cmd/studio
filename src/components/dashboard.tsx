@@ -122,7 +122,7 @@ function TransactionForm({
         <Button
           size="sm"
           variant={type === 'Revenue' ? 'default' : 'destructive'}
-          className={cn(type === 'Revenue' && 'bg-green-600 hover:bg-green-700')}
+          className={cn('flex-1', type === 'Revenue' && 'bg-green-600 hover:bg-green-700')}
         >
           <PlusCircle className="mr-2 h-4 w-4" />
           Add {type}
@@ -225,7 +225,7 @@ export default function Dashboard() {
             Here's a summary of your business performance.
           </p>
         </div>
-        <div className="flex w-full items-center gap-2 md:w-auto">
+        <div className="flex w-full flex-col gap-2 md:w-auto md:flex-row">
           <Popover>
             <PopoverTrigger asChild>
               <Button
@@ -260,8 +260,10 @@ export default function Dashboard() {
               />
             </PopoverContent>
           </Popover>
-          <TransactionForm type="Revenue" onSuccess={addTransaction} />
-          <TransactionForm type="Expense" onSuccess={addTransaction} />
+          <div className="flex w-full gap-2 md:w-auto">
+            <TransactionForm type="Revenue" onSuccess={addTransaction} />
+            <TransactionForm type="Expense" onSuccess={addTransaction} />
+          </div>
         </div>
       </div>
 
