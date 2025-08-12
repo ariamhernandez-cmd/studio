@@ -205,7 +205,7 @@ export default function CalendarView() {
               modifiersStyles={{
                   withAppointment: {
                       color: 'hsl(var(--primary-foreground))',
-                      backgroundColor: 'hsl(var(--accent))',
+                      backgroundColor: 'hsl(var(--primary))',
                       borderRadius: '0.25rem',
                   }
               }}
