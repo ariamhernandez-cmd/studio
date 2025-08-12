@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -23,7 +24,6 @@ import {
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { Paintbrush, Save, UserCircle } from 'lucide-react';
-import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 
 // --- Helper function to convert HEX to HSL string ---
 function hexToHsl(hex: string): string {
@@ -52,7 +52,9 @@ function hexToHsl(hex: string): string {
 
 // --- Helper function to convert HSL string to HEX ---
 function hslToHex(hsl: string): string {
-  const [h, s, l] = hsl.match(/\d+/g)!.map(Number);
+  const match = hsl.match(/\d+/g);
+  if (!match) return '#000000';
+  const [h, s, l] = match.map(Number);
   const sDecimal = s / 100;
   const lDecimal = l / 100;
 
@@ -83,6 +85,7 @@ type ThemeFormValues = z.infer<typeof themeSchema>;
 const profileSchema = z.object({
     fullName: z.string().min(2, "Full name must be at least 2 characters."),
     email: z.string().email("Please enter a valid email address."),
+    password: z.string().min(8, "Password must be at least 8 characters.").or(z.literal('')),
 });
 type ProfileFormValues = z.infer<typeof profileSchema>;
 
@@ -90,6 +93,12 @@ type ProfileFormValues = z.infer<typeof profileSchema>;
 function getCssVariableValue(variable: string): string {
     if (typeof window === 'undefined') return '#ffffff'; // Default for SSR
     const hslValue = getComputedStyle(document.documentElement).getPropertyValue(variable).trim();
+    if (!hslValue) {
+        if (variable === '--background') return '#f0f4f8';
+        if (variable === '--primary') return '#3b82f6';
+        if (variable === '--accent') return '#5bc0de';
+        return '#ffffff';
+    }
     return hslToHex(hslValue);
 }
 
@@ -126,6 +135,7 @@ export default function Settings() {
       defaultValues: {
           fullName: "John Doe",
           email: "john.doe@email.com",
+          password: "",
       }
   })
 
@@ -153,7 +163,9 @@ export default function Settings() {
         title: "Profile Updated",
         description: `Your details have been saved, ${data.fullName}.`,
     })
-  }
+    // In a real app, you would handle password changes securely.
+    profileForm.reset({ ...data, password: "" }); 
+  };
 
   return (
     <div className="container mx-auto max-w-2xl p-4 sm:p-6 lg:p-8">
@@ -177,13 +189,6 @@ export default function Settings() {
             <CardContent>
                  <Form {...profileForm}>
                     <form onSubmit={profileForm.handleSubmit(onProfileSubmit)} className="space-y-6">
-                        <div className='flex items-center gap-4'>
-                             <Avatar className="h-16 w-16">
-                                <AvatarImage src="https://placehold.co/100x100.png" alt="@user" />
-                                <AvatarFallback>JD</AvatarFallback>
-                            </Avatar>
-                            <Button variant="outline">Change Picture</Button>
-                        </div>
                         <FormField
                             control={profileForm.control}
                             name="fullName"
@@ -205,6 +210,19 @@ export default function Settings() {
                                 <FormLabel>Email Address</FormLabel>
                                 <FormControl>
                                 <Input type="email" placeholder="e.g., jane.doe@email.com" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={profileForm.control}
+                            name="password"
+                            render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>New Password</FormLabel>
+                                <FormControl>
+                                <Input type="password" placeholder="Enter new password" {...field} value={field.value ?? ''}/>
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -237,7 +255,7 @@ export default function Settings() {
                             <FormItem>
                                 <FormLabel>Background</FormLabel>
                                 <FormControl>
-                                    <Input type="color" {...field} className="h-12 p-1" />
+                                    <Input type="color" {...field} className="h-12 w-full cursor-pointer p-1" />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -250,7 +268,7 @@ export default function Settings() {
                             <FormItem>
                                 <FormLabel>Primary</FormLabel>
                                 <FormControl>
-                                    <Input type="color" {...field} className="h-12 p-1" />
+                                    <Input type="color" {...field} className="h-12 w-full cursor-pointer p-1" />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -263,7 +281,7 @@ export default function Settings() {
                             <FormItem>
                                 <FormLabel>Accent</FormLabel>
                                 <FormControl>
-                                    <Input type="color" {...field} className="h-12 p-1" />
+                                    <Input type="color" {...field} className="h-12 w-full cursor-pointer p-1" />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
