@@ -71,7 +71,7 @@ export default function Dashboard() {
 
   const chartData = [
     { name: 'Revenue', value: totalRevenue, fill: 'hsl(var(--chart-2))' },
-    { name: 'Expenses', value: totalExpenses, fill: 'hsl(var(--chart-1))' },
+    { name: 'Expenses', value: totalExpenses, fill: 'hsl(var(--destructive))' },
   ];
 
   return (
