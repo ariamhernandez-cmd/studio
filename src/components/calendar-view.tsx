@@ -398,7 +398,7 @@ export default function CalendarView() {
       </div>
 
       <div className="grid flex-1 grid-cols-1 gap-6 lg:grid-cols-3 xl:grid-cols-[350px_1fr]">
-        <Card className="flex flex-col p-3">
+        <Card className="flex justify-center p-0 sm:p-3">
             <Calendar
               mode="single"
               selected={date}
